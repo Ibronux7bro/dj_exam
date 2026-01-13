@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Products List</h2>
+        <a href="{% url 'product_create' %}" class="btn btn-primary px-4 fw-bold">+ New Product</a>
+    </div>
+
+    <div class="card shadow-sm" style="border: 1px solid #000;">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td class="fw-bold">{{ product.name }}</td>
+                        <td>{{ product.price }}</td>
+                        <td>{{ product.quantity }}</td>
+                        <td>
+                            <a href="{% url 'product_update' product.id %}" class="btn btn-sm btn-warning me-1"
+                                title="Edit">Edit</a>
+                            <a href="{% url 'product_delete' product.id %}" class="btn btn-sm btn-danger"
+                                title="Delete">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No products found. Click "New Product" to
+                            create one.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Invoice{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Create Invoice</h2>
+
+    <form method="post" id="invoiceForm">
+        {% csrf_token %}
+
+        <!-- ================= MASTER SECTION ================= -->
+        <div class="card mb-4" style="border: 1px solid #000;">
+            <div class="card-header bg-white border-bottom-0 pt-3 ps-3">
+                <h5 class="card-title fw-bold" style="text-decoration: underline;">Invoice Master</h5>
+            </div>
+            <div class="card-body">
+                <!-- Row 1: ID & Date -->
+                <div class="row mb-3">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label class="form-label fw-bold me-2 mb-0" style="width: 100px;">ID</label>
+                        <input type="text" class="form-control"
+                            value="{% if form.instance.pk %}{{ form.instance.pk }}{% else %}Auto{% endif %}" disabled
+                            style="background-color: #e9ecef;">
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label class="form-label fw-bold me-2 mb-0" style="width: 100px;">Date</label>
+                        <input type="date" class="form-control" value="{% now 'Y-m-d' %}" disabled>
+                    </div>
+                </div>
+
+                <!-- Row 2: Customer & Total Amount -->
+                <div class="row mb-3">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label class="form-label fw-bold me-2 mb-0" style="width: 100px;">Customer</label>
+                        <!-- Render customer field manually to ensure class -->
+                        {{ form.customer }}
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label class="form-label fw-bold me-2 mb-0" style="width: 100px;">Total Amount</label>
+                        <input type="text" id="id_total_amount_display" class="form-control"
+                            value="{{ form.instance.total_amount|default:'0.00' }}" readonly>
+                    </div>
+                </div>
+
+                <!-- Row 3: Status -->
+                <div class="row">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label class="form-label fw-bold me-2 mb-0" style="width: 100px;">Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DETAILS SECTION ================= -->
+        <div class="card mb-4" style="border: 1px solid #000;">
+            <div class="card-header bg-white border-bottom-0 pt-3 ps-3">
+                <h5 class="card-title fw-bold" style="text-decoration: underline;">Invoice Details</h5>
+            </div>
+            <div class="card-body p-0">
+
+                {{ items.management_form }}
+
+                <table class="table table-bordered text-center mb-0" id="productsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%;">
+                                <!-- Global Add Button (Top Left of Table typically or header) - Sketch shows small box with + -->
+                                <button type="button" class="btn btn-outline-dark btn-sm add-row-btn"
+                                    style="font-weight: bold;">+</button>
+                            </th>
+                            <th style="width: 30%;">Product</th>
+                            <th style="width: 15%;">Quantity</th>
+                            <th style="width: 20%;">Price</th>
+                            <th style="width: 20%;">Total Price</th>
+                            <th style="width: 10%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="formsetContainer">
+                        {% for form in items %}
+                        <tr class="item-row">
+                            <td class="align-middle fw-bold row-index">{{ forloop.counter }}</td>
+                            <td>
+                                {{ form.id }}
+                                {{ form.product }}
+                                <!-- Manually handle errors display if needed -->
+                            </td>
+                            <td>
+                                {{ form.quantity }}
+                            </td>
+                            <td>
+                                <input type="text" class="form-control price-input" placeholder="0.00" readonly>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control total-input" placeholder="0.00" readonly>
+                            </td>
+                            <td>
+                                {% if items.can_delete %}
+                                <div class="d-none">{{ form.DELETE }}</div>
+                                <button type="button" class="btn btn-danger btn-sm delete-row-btn">Delete</button>
+                                {% else %}
+                                <button type="button" class="btn btn-danger btn-sm delete-row-btn">Delete</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" class="text-end fw-bold pe-3">Totals</td>
+                            <td>
+                                <input type="text" id="footerTotal" class="form-control" value="0.00" readonly>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-start gap-3 mt-4 mb-5 ps-3">
+            <button type="submit" class="btn btn-light border border-dark px-4 fw-bold">Save</button>
+            <a href="{% url 'invoice_list' %}" class="btn btn-light border border-dark px-4 fw-bold">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Template for New Rows -->
+<template id="emptyRowTemplate">
+    <tr class="item-row">
+        <td class="align-middle fw-bold row-index">#</td>
+        <td>
+            {{ items.empty_form.id }}
+            {{ items.empty_form.product }}
+        </td>
+        <td>
+            {{ items.empty_form.quantity }}
+        </td>
+        <td>
+            <input type="text" class="form-control price-input" placeholder="0.00" readonly>
+        </td>
+        <td>
+            <input type="text" class="form-control total-input" placeholder="0.00" readonly>
+        </td>
+        <td>
+            <div class="d-none">{{ items.empty_form.DELETE }}</div>
+            <button type="button" class="btn btn-danger btn-sm delete-row-btn">Delete</button>
+        </td>
+    </tr>
+</template>
+
+<!-- Product Prices Data -->
+{{ product_prices_json|json_script:"product-prices-data" }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const productPrices = JSON.parse(document.getElementById('product-prices-data').textContent || '{}');
+        const formsetContainer = document.getElementById('formsetContainer');
+        const totalFormsInput = document.getElementById('id_items-TOTAL_FORMS');
+        const masterTotal = document.getElementById('id_total_amount_display');
+        const footerTotal = document.getElementById('footerTotal');
+        const template = document.getElementById('emptyRowTemplate');
+
+        // Apply styles to initial inputs
+        function styleInputs(context) {
+            context.querySelectorAll('#id_customer, #id_status').forEach(el => el.classList.add('form-select')); // Master fields
+            context.querySelectorAll('select[name$="-product"]').forEach(el => el.classList.add('form-select', 'product-select'));
+            context.querySelectorAll('input[name$="-quantity"]').forEach(el => el.classList.add('form-control', 'qty-input'));
+        }
+
+        // Initial styling for page load
+        styleInputs(document);
+        document.getElementById('id_customer').classList.add('form-select');
+        document.getElementById('id_status').classList.add('form-select');
+
+        // --- Core Calculation Logic ---
+        function calculateRow(row) {
+            const productSelect = row.querySelector('.product-select');
+            const qtyInput = row.querySelector('.qty-input');
+            const priceInput = row.querySelector('.price-input');
+            const totalInput = row.querySelector('.total-input');
+
+            // Safety check
+            if (!productSelect || !qtyInput) return;
+
+            const productId = productSelect.value;
+            const quantity = parseFloat(qtyInput.value) || 0;
+
+            // Get price from lookup or 0
+            const price = parseFloat(productPrices[productId]) || 0;
+
+            // Update UI
+            priceInput.value = price.toFixed(2);
+            const lineTotal = price * quantity;
+            totalInput.value = lineTotal.toFixed(2);
+        }
+
+        function calculateGrandTotal() {
+            let grandTotal = 0;
+            document.querySelectorAll('.item-row').forEach(row => {
+                // Ignore deleted rows (hidden)
+                if (row.style.display !== 'none') {
+                    const totalInput = row.querySelector('.total-input');
+                    if (totalInput) {
+                        grandTotal += parseFloat(totalInput.value) || 0;
+                    }
+                }
+            });
+            masterTotal.value = grandTotal.toFixed(2);
+            footerTotal.value = grandTotal.toFixed(2);
+        }
+
+        function updateAll() {
+            document.querySelectorAll('.item-row').forEach(row => calculateRow(row));
+            calculateGrandTotal();
+        }
+
+        // --- Event Listeners ---
+
+        // 1. Add Row
+        document.querySelector('.add-row-btn').addEventListener('click', function () {
+            const formIdx = parseInt(totalFormsInput.value);
+            const newRowContent = template.innerHTML.replace(/__prefix__/g, formIdx);
+
+            formsetContainer.insertAdjacentHTML('beforeend', newRowContent);
+
+            // Update management form
+            totalFormsInput.value = formIdx + 1;
+
+            // Style new inputs
+            const newRow = formsetContainer.lastElementChild;
+            styleInputs(newRow);
+
+            // Update Row Index numbers (optional visual polish)
+            updateRowIndices();
+        });
+
+        // 2. Delete Row (Event Delegation)
+        formsetContainer.addEventListener('click', function (e) {
+            if (e.target.classList.contains('delete-row-btn')) {
+                const row = e.target.closest('tr');
+                const deleteInput = row.querySelector('input[name$="-DELETE"]');
+
+                if (deleteInput) {
+                    // For existing rows (Django formset handled)
+                    deleteInput.checked = true;
+                    row.style.display = 'none';
+                } else {
+                    // For new dynamic rows
+                    row.remove();
+                }
+                calculateGrandTotal(); // Recalculate immediately
+                updateRowIndices();
+            }
+        });
+
+        // 3. Inputs Change (Product or Qty) - Delegation
+        formsetContainer.addEventListener('change', function (e) {
+            if (e.target.classList.contains('product-select') || e.target.classList.contains('qty-input')) {
+                const row = e.target.closest('tr');
+                calculateRow(row);
+                calculateGrandTotal();
+            }
+        });
+
+        formsetContainer.addEventListener('input', function (e) {
+            if (e.target.classList.contains('qty-input')) {
+                const row = e.target.closest('tr');
+                calculateRow(row);
+                calculateGrandTotal();
+            }
+        });
+
+        // Helper: Update row numbers # column
+        function updateRowIndices() {
+            let idx = 1;
+            document.querySelectorAll('.item-row').forEach(row => {
+                if (row.style.display !== 'none') {
+                    const idxCell = row.querySelector('.row-index');
+                    if (idxCell) idxCell.textContent = idx++;
+                }
+            });
+        }
+
+        // Initial Calculation
+        updateAll();
+    });
+</script>
+{% endblock %}

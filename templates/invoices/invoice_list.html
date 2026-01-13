@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoices{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Invoices</h2>
+    <a href="{% url 'invoice_create' %}" class="btn btn-primary">Create Invoice</a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for invoice in invoices %}
+        <tr>
+            <td>{{ invoice.id }}</td>
+            <td>{{ invoice.customer }}</td>
+            <td>{{ invoice.invoice_date }}</td>
+            <td>{{ invoice.total_amount }}</td>
+            <td>
+                <span
+                    class="badge {% if invoice.status == 'paid' %}bg-success{% elif invoice.status == 'refused' %}bg-danger{% else %}bg-warning{% endif %}">
+                    {{ invoice.get_status_display }}
+                </span>
+            </td>
+            <td>
+                <a href="{% url 'invoice_detail' invoice.id %}" class="btn btn-sm btn-info">View</a>
+                <a href="{% url 'invoice_update' invoice.id %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'invoice_delete' invoice.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">No invoices found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

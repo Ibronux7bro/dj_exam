@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Customers List</h2>
+        <a href="{% url 'customer_create' %}" class="btn btn-primary px-4 fw-bold">+ New Customer</a>
+    </div>
+
+    <div class="card shadow-sm" style="border: 1px solid #000;">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td class="fw-bold">{{ customer.name }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone }}</td>
+                        <td>
+                            <a href="{% url 'customer_update' customer.id %}" class="btn btn-sm btn-warning me-1"
+                                title="Edit">Edit</a>
+                            <a href="{% url 'customer_delete' customer.id %}" class="btn btn-sm btn-danger"
+                                title="Delete">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No customers found. Click "New Customer" to
+                            create one.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
